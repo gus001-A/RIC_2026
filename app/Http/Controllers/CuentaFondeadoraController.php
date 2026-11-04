@@ -14,8 +14,8 @@ use Inertia\Inertia;
  * Asignación de CUENTAS FONDEADORAS a los usuarios (sólo SUPERUSUARIO), igual
  * que la asignación de empresas pero filtrada por empresa.
  *
- * Regla: un usuario SIN ninguna fondeadora asignada en una empresa ve todas
- * las de esa empresa; con al menos una asignada, sólo ve las asignadas.
+ * Regla: un usuario SIN ninguna fondeadora asignada en una empresa NO puede
+ * generar ningún tipo de póliza en ella; sólo usa las que tenga asignadas.
  */
 class CuentaFondeadoraController extends Controller
 {

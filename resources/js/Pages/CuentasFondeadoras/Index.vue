@@ -78,7 +78,7 @@
                     <div class="stats-card-enhanced">
                         <div class="stats-card-enhanced-content">
                             <div class="stats-card-enhanced-left">
-                                <span class="stats-card-enhanced-label">Con cuentas asignadas</span>
+                                <span class="stats-card-enhanced-label">Pueden generar pólizas</span>
                                 <span class="stats-card-enhanced-value" style="color: #2e7d32;">{{ usuariosRestringidos }}</span>
                             </div>
                             <div class="stats-card-enhanced-icon" style="background: linear-gradient(135deg, rgba(46, 125, 50, 0.12), rgba(46, 125, 50, 0.05));">
@@ -93,15 +93,15 @@
                     <div class="stats-card-enhanced">
                         <div class="stats-card-enhanced-content">
                             <div class="stats-card-enhanced-left">
-                                <span class="stats-card-enhanced-label">Ven todas</span>
-                                <span class="stats-card-enhanced-value" style="color: #ea580c;">{{ usuariosLibres.length }}</span>
+                                <span class="stats-card-enhanced-label">Sin cuentas (bloqueados)</span>
+                                <span class="stats-card-enhanced-value" style="color: #dc2626;">{{ usuariosLibres.length }}</span>
                             </div>
-                            <div class="stats-card-enhanced-icon" style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.12), rgba(234, 88, 12, 0.05));">
-                                <i class="pi pi-eye" style="color: #ea580c; font-size: 22px;"></i>
+                            <div class="stats-card-enhanced-icon" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.12), rgba(220, 38, 38, 0.05));">
+                                <i class="pi pi-ban" style="color: #dc2626; font-size: 22px;"></i>
                             </div>
                         </div>
                         <div class="stats-card-enhanced-progress">
-                            <div class="stats-card-enhanced-progress-bar" :style="{ width: usuarios.length ? Math.round((usuariosLibres.length / usuarios.length) * 100) + '%' : '0%', background: 'linear-gradient(90deg, #ea580c, #fb923c)' }"></div>
+                            <div class="stats-card-enhanced-progress-bar" :style="{ width: usuarios.length ? Math.round((usuariosLibres.length / usuarios.length) * 100) + '%' : '0%', background: 'linear-gradient(90deg, #dc2626, #f87171)' }"></div>
                         </div>
                     </div>
                 </div>
@@ -109,8 +109,8 @@
                 <div class="cf-aviso">
                     <i class="pi pi-info-circle"></i>
                     <span>
-                        Un usuario <strong>sin ninguna</strong> fondeadora marcada en una empresa ve <strong>todas</strong> las de esa empresa.
-                        En cuanto le marcas al menos una, sólo ve las que tenga marcadas.
+                        Un usuario <strong>sin ninguna</strong> fondeadora marcada en una empresa <strong>no puede generar ningún tipo de póliza</strong> en ella.
+                        Sólo podrá usar las cuentas fondeadoras que tenga marcadas.
                     </span>
                 </div>
 
@@ -138,7 +138,7 @@
                                 </span>
                             </span>
                             <span class="cf-badge" :class="u.fondeadoras.length ? 'cf-badge-restr' : 'cf-badge-todas'">
-                                {{ u.fondeadoras.length ? `${u.fondeadoras.length} de ${fondeadoras.length}` : 'Todas' }}
+                                {{ u.fondeadoras.length ? `${u.fondeadoras.length} de ${fondeadoras.length}` : 'Ninguna' }}
                             </span>
                         </button>
                     </div>
@@ -153,7 +153,7 @@
                                         <div class="cf-usuario-meta">
                                             <span class="cf-rol" :style="{ background: colorTipo(usuarioActual.tipo).bg, color: colorTipo(usuarioActual.tipo).fg }">{{ etiquetaTipo(usuarioActual.tipo) }}</span>
                                             <span class="cf-contador-pill" :class="draft.length ? 'verde' : 'naranja'">
-                                                {{ draft.length ? `${draft.length} de ${fondeadoras.length} marcadas` : 'Sin marcar: verá todas' }}
+                                                {{ draft.length ? `${draft.length} de ${fondeadoras.length} marcadas` : 'Sin marcar: no podrá generar pólizas' }}
                                             </span>
                                         </div>
                                     </div>
@@ -229,9 +229,9 @@
                                             :style="{ background: colorTipo(u.tipo).bg, color: colorTipo(u.tipo).fg }"
                                         >{{ u.nombre }}</span>
                                     </template>
-                                    <span v-else class="cf-nadie">Sin asignación específica</span>
-                                    <span v-if="usuariosLibres.length" class="cf-libres" title="Usuarios sin restricción: ven todas las fondeadoras">
-                                        + {{ usuariosLibres.length }} sin restricción
+                                    <span v-else class="cf-nadie">Ningún usuario asignado</span>
+                                    <span v-if="usuariosLibres.length" class="cf-libres" title="Usuarios sin ninguna fondeadora asignada: no pueden generar pólizas">
+                                        {{ usuariosLibres.length }} usuario(s) sin cuentas
                                     </span>
                                 </td>
                                 <td class="cf-td-acc">
@@ -447,7 +447,7 @@ const guardarCuenta = () => {
 .cf-usuario-meta { font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cf-rol { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .3px; }
 .cf-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; flex-shrink: 0; }
-.cf-badge-todas { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+.cf-badge-todas { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 .cf-badge-restr { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 
 /* ===== Panel de cuentas ===== */
@@ -455,7 +455,7 @@ const guardarCuenta = () => {
 .cf-panel-head-user { display: flex; align-items: center; gap: 12px; }
 .cf-contador-pill { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
 .cf-contador-pill.verde { background: #dcfce7; color: #166534; }
-.cf-contador-pill.naranja { background: #ffedd5; color: #c2410c; }
+.cf-contador-pill.naranja { background: #fee2e2; color: #b91c1c; }
 .cf-acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .cf-buscador { position: relative; }
 .cf-buscador i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 12px; }
@@ -501,7 +501,7 @@ const guardarCuenta = () => {
 .cf-fuerte { font-weight: 700; color: #0f172a; }
 .cf-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin: 2px 4px 2px 0; }
 .cf-nadie { color: #94a3b8; font-size: 12px; }
-.cf-libres { color: #c2410c; background: #fff7ed; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; margin-left: 4px; }
+.cf-libres { color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; margin-left: 4px; }
 .cf-td-acc { text-align: right; }
 
 /* ===== Modal ===== */

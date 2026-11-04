@@ -64,22 +64,59 @@
                 <!-- BARRA SUPERIOR: FECHAS + EXCEL + PDF + CHECKBOX TODOS + FILTRO FISCAL -->
                 <div v-if="empresas.length > 0 && vistaActual !== 'diferidas'" class="filtros-superior-premium">
                     <div class="filtros-superior-content">
-                        <!-- Fechas -->
+                        <!-- Tipo de fecha: un clic alterna entre Póliza / Registro / Factura -->
+                        <div class="fecha-item">
+                            <InputLabel>Buscar por</InputLabel>
+                            <div class="tipo-fecha-toggle" role="group" aria-label="Tipo de fecha">
+                                <button
+                                    type="button"
+                                    class="tipo-fecha-btn"
+                                    :class="{ activo: tipoFecha === 'poliza' }"
+                                    @click="cambiarTipoFecha('poliza')"
+                                    title="Fecha de la póliza: cuándo se hizo el gasto"
+                                >
+                                    <i class="pi pi-calendar"></i>
+                                    Póliza
+                                </button>
+                                <button
+                                    type="button"
+                                    class="tipo-fecha-btn"
+                                    :class="{ activo: tipoFecha === 'registro' }"
+                                    @click="cambiarTipoFecha('registro')"
+                                    title="Fecha de registro: cuándo se capturó en el sistema (usuario, fecha y hora)"
+                                >
+                                    <i class="pi pi-clock"></i>
+                                    Registro
+                                </button>
+                                <button
+                                    type="button"
+                                    class="tipo-fecha-btn"
+                                    :class="{ activo: tipoFecha === 'factura' }"
+                                    @click="cambiarTipoFecha('factura')"
+                                    title="Fecha en que se emitió el comprobante (solo pólizas fiscales)"
+                                >
+                                    <i class="pi pi-file"></i>
+                                    Factura
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Fechas (aplican al tipo de fecha elegido) -->
                         <div class="fecha-item">
                             <InputLabel>Desde</InputLabel>
-                            <input 
-                                type="date" 
-                                v-model="filtros.fecha_desde"
-                                @change="onFechaDesdeChange"
+                            <input
+                                type="date"
+                                v-model="fechaDesde"
+                                @change="aplicarFiltros"
                                 :max="fechaActual"
                                 class="fecha-input-premium"
                             />
                         </div>
                         <div class="fecha-item">
                             <InputLabel>Hasta</InputLabel>
-                            <input 
-                                type="date" 
-                                v-model="filtros.fecha_hasta"
+                            <input
+                                type="date"
+                                v-model="fechaHasta"
                                 @change="onFechaHastaChange"
                                 class="fecha-input-premium"
                             />
@@ -90,7 +127,7 @@
                                 Hoy
                             </button>
                             <button
-                                v-if="filtros.fecha_desde || filtros.fecha_hasta || filtros.factura_desde || filtros.factura_hasta"
+                                v-if="filtros.fecha_desde || filtros.fecha_hasta || filtros.factura_desde || filtros.factura_hasta || filtros.registro_desde || filtros.registro_hasta"
                                 type="button"
                                 class="btn-limpiar-fechas"
                                 @click="limpiarFechas"
@@ -98,31 +135,6 @@
                                 <i class="pi pi-times"></i>
                                 Limpiar
                             </button>
-                        </div>
-
-                        <!-- Separador -->
-                        <div class="filtros-separator"></div>
-
-                        <!-- Calendario: FECHA DE FACTURA (sólo pólizas fiscales) -->
-                        <div class="fecha-item">
-                            <InputLabel>Factura desde</InputLabel>
-                            <input
-                                type="date"
-                                v-model="filtros.factura_desde"
-                                @change="aplicarFiltros"
-                                class="fecha-input-premium"
-                                title="Fecha de la factura (muestra solo pólizas fiscales)"
-                            />
-                        </div>
-                        <div class="fecha-item">
-                            <InputLabel>Factura hasta</InputLabel>
-                            <input
-                                type="date"
-                                v-model="filtros.factura_hasta"
-                                @change="onFacturaHastaChange"
-                                class="fecha-input-premium"
-                                title="Fecha de la factura (muestra solo pólizas fiscales)"
-                            />
                         </div>
 
                         <!-- Separador -->
@@ -161,6 +173,15 @@
                     </div>
                 </div>
 
+                <!-- Sin cuentas fondeadoras asignadas: no puede generar pólizas -->
+                <div v-if="empresas.length > 0 && sin_fondeadoras" class="aviso-sin-fondeadoras">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    <span>
+                        No tienes <strong>cuentas fondeadoras asignadas</strong> en esta empresa, por lo que no puedes generar ningún tipo de póliza.
+                        Pídele a un superusuario que te las asigne.
+                    </span>
+                </div>
+
                 <!-- Tabla Premium -->
                 <div v-if="empresas.length > 0" class="table-wrapper-premium">
                     <!-- Header de la tabla -->
@@ -190,6 +211,9 @@
                                     v-if="permisos?.puede_crear"
                                     :href="route('movimientos.create')"
                                     class="btn-nueva-poliza"
+                                    :class="{ 'btn-bloqueado': sin_fondeadoras }"
+                                    :title="sin_fondeadoras ? 'Sin cuentas fondeadoras asignadas' : ''"
+                                    @click="avisarSinFondeadoras"
                                 >
                                     <i class="pi pi-plus"></i>
                                     Nueva Poliza
@@ -200,6 +224,9 @@
                                     v-if="permisos?.puede_crear" 
                                     :href="route('movimientos.nomina.create')" 
                                     class="btn-nomina-poliza"
+                                    :class="{ 'btn-bloqueado': sin_fondeadoras }"
+                                    :title="sin_fondeadoras ? 'Sin cuentas fondeadoras asignadas' : ''"
+                                    @click="avisarSinFondeadoras"
                                 >
                                     <svg class="btn-icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -232,7 +259,7 @@
                             <Column
                                 v-for="col in columnasActuales"
                                 :key="col.key"
-                                :header="col.title"
+                                :header="col.key === 'fecha_poliza' ? TITULO_COLUMNA_FECHA[tipoFecha] : col.title"
                                 :sort-field="col.sorter ? col.key : undefined"
                                 :sortable="!!col.sorter"
                                 :style="{ width: col.width, textAlign: col.align || 'left' }"
@@ -286,8 +313,15 @@
                                 <!-- FECHA POLIZA -->
                                 <template v-else-if="col.key === 'fecha_poliza'">
                                     <div class="fecha-usuario-cell">
-                                        <span class="fecha-text-ultra">{{ formatFecha(record.fecha_poliza) }}</span>
-                                        <span v-if="record.usuario" class="usuario-fecha-creacion">
+                                        <span v-if="tipoFecha === 'factura'" class="fecha-text-ultra" title="Fecha de emisión del comprobante">
+                                            {{ record.fecha_factura ? formatFechaSolo(record.fecha_factura) : 'Sin factura' }}
+                                        </span>
+                                        <span v-else-if="tipoFecha === 'registro'" class="fecha-text-ultra" title="Fecha en que se capturó en el sistema">
+                                            {{ formatFecha(record.created_at) }}
+                                        </span>
+                                        <span v-else class="fecha-text-ultra" title="Fecha del gasto">{{ formatFecha(record.fecha_poliza) }}</span>
+                                        <!-- Registro: quién la capturó y cuándo (fecha y hora del sistema) -->
+                                        <span v-if="record.usuario" class="usuario-fecha-creacion" title="Registro (usuario | fecha | hora)">
                                             {{ record.usuario }} | {{ formatFechaHora(record.created_at) }}
                                         </span>
                                     </div>
@@ -823,6 +857,23 @@
             <!-- PIE DEL MODAL (solo en modo ver): todo en UNA SOLA LÍNEA -->
             <template #footer>
                 <div v-if="modalRecursoModo === 'ver'" class="recurso-footer">
+                    <!-- Izquierda: quién subió el recurso y cuándo (rojo si fue más de 20 min después del registro) -->
+                    <div class="recurso-footer-left">
+                        <div
+                            v-if="!modalRecursoEsFiscal && modalRecursoMovimiento?.recurso_subido_en"
+                            class="recurso-subida-linea"
+                            :class="modalRecursoMovimiento.recurso_tarde ? 'recurso-subida-linea-tarde' : 'recurso-subida-linea-ok'"
+                        >
+                            <i class="pi pi-upload"></i>
+                            <span>
+                                Subido por <strong>{{ modalRecursoMovimiento.recurso_subido_por || '—' }}</strong>
+                                el {{ modalRecursoMovimiento.recurso_subido_en }}
+                                <template v-if="modalRecursoMovimiento.recurso_retraso_texto">
+                                    ({{ modalRecursoMovimiento.recurso_retraso_texto }} después del registro)
+                                </template>
+                            </span>
+                        </div>
+                    </div>
                     <!-- Derecha: botones de acción -->
                     <div class="recurso-footer-right">
                         <button type="button" class="btn-modal-submit" @click="abrirRecursoEnPestana">
@@ -920,6 +971,11 @@ const props = defineProps({
     vista: {
         type: String,
         default: 'normal'
+    },
+    // true cuando el usuario no tiene ninguna cuenta fondeadora asignada en la empresa
+    sin_fondeadoras: {
+        type: Boolean,
+        default: false
     },
     cuentas_fondeadoras: {
         type: Array,
@@ -1133,6 +1189,8 @@ const filtros = ref({
     fecha_hasta: props.filtros?.fecha_hasta || '',
     factura_desde: props.filtros?.factura_desde || '',
     factura_hasta: props.filtros?.factura_hasta || '',
+    registro_desde: props.filtros?.registro_desde || '',
+    registro_hasta: props.filtros?.registro_hasta || '',
     estado_deuda: props.filtros?.estado_deuda || '',
     referencia: props.filtros?.referencia || '',
     estatus: props.filtros?.estatus || '',
@@ -1155,30 +1213,55 @@ const filtrosActivos = computed(() => {
     if (vistaActual.value === 'diferidas') {
         return FILTROS_EN_DIFERIDAS.some(k => filtros.value[k] !== '' && filtros.value[k] !== null && filtros.value[k] !== undefined);
     }
-    const { fecha_desde, fecha_hasta, factura_desde, factura_hasta, estado_deuda, vista, sort_by, sort_order, mostrar_todos, solo_fiscales, ...otros } = filtros.value;
+    const { fecha_desde, fecha_hasta, factura_desde, factura_hasta, registro_desde, registro_hasta, estado_deuda, vista, sort_by, sort_order, mostrar_todos, solo_fiscales, ...otros } = filtros.value;
     return Object.values(otros).some(v => v !== '' && v !== null && v !== undefined) ||
-           fecha_desde || fecha_hasta || factura_desde || factura_hasta || mostrar_todos || solo_fiscales;
+           fecha_desde || fecha_hasta || factura_desde || factura_hasta || registro_desde || registro_hasta || mostrar_todos || solo_fiscales;
 });
 
 // ============================================
 // FUNCIONES DE FECHAS
 // ============================================
+// Un solo Desde/Hasta que filtra, según el botón elegido, por:
+//  - FECHA PÓLIZA  (fecha_desde/fecha_hasta): cuándo se hizo el gasto.
+//  - FECHA REGISTRO (registro_desde/registro_hasta): cuándo se capturó en el sistema.
+//  - FECHA FACTURA (factura_desde/factura_hasta): cuándo se emitió el comprobante fiscal.
+const tipoFecha = ref(
+    (props.filtros?.registro_desde || props.filtros?.registro_hasta) ? 'registro'
+        : (props.filtros?.factura_desde || props.filtros?.factura_hasta) ? 'factura'
+        : 'poliza'
+);
+const CAMPOS_FECHA = {
+    poliza: ['fecha_desde', 'fecha_hasta'],
+    registro: ['registro_desde', 'registro_hasta'],
+    factura: ['factura_desde', 'factura_hasta'],
+};
+const TITULO_COLUMNA_FECHA = { poliza: 'Fecha Poliza', registro: 'Fecha Registro', factura: 'Fecha Factura' };
+const fechaDesde = computed({
+    get: () => filtros.value[CAMPOS_FECHA[tipoFecha.value][0]],
+    set: (v) => { filtros.value[CAMPOS_FECHA[tipoFecha.value][0]] = v; },
+});
+const fechaHasta = computed({
+    get: () => filtros.value[CAMPOS_FECHA[tipoFecha.value][1]],
+    set: (v) => { filtros.value[CAMPOS_FECHA[tipoFecha.value][1]] = v; },
+});
+
+// Al cambiar de tipo, el rango elegido se pasa al otro tipo de fecha.
+const cambiarTipoFecha = (tipo) => {
+    if (tipoFecha.value === tipo) return;
+    const [desdeAnt, hastaAnt] = CAMPOS_FECHA[tipoFecha.value];
+    const [desdeNuevo, hastaNuevo] = CAMPOS_FECHA[tipo];
+    filtros.value[desdeNuevo] = filtros.value[desdeAnt];
+    filtros.value[hastaNuevo] = filtros.value[hastaAnt];
+    filtros.value[desdeAnt] = '';
+    filtros.value[hastaAnt] = '';
+    tipoFecha.value = tipo;
+    aplicarFiltros();
+};
+
+// Al elegir "Hasta", "Desde" se mueve a la misma fecha.
 const onFechaHastaChange = () => {
-    if (filtros.value.fecha_hasta) {
-        filtros.value.fecha_desde = filtros.value.fecha_hasta;
-    }
-    aplicarFiltros();
-};
-
-const onFechaDesdeChange = () => {
-    aplicarFiltros();
-};
-
-// Igual que Desde/Hasta de la póliza: al elegir "Factura hasta", "Factura desde"
-// se mueve a la misma fecha.
-const onFacturaHastaChange = () => {
-    if (filtros.value.factura_hasta) {
-        filtros.value.factura_desde = filtros.value.factura_hasta;
+    if (fechaHasta.value) {
+        fechaDesde.value = fechaHasta.value;
     }
     aplicarFiltros();
 };
@@ -1227,6 +1310,8 @@ const limpiarFiltros = () => {
         fecha_hasta: '',
         factura_desde: '',
         factura_hasta: '',
+        registro_desde: '',
+        registro_hasta: '',
         estado_deuda: '',
         referencia: '',
         estatus: '',
@@ -1251,13 +1336,15 @@ const limpiarFechas = () => {
     filtros.value.fecha_hasta = '';
     filtros.value.factura_desde = '';
     filtros.value.factura_hasta = '';
+    filtros.value.registro_desde = '';
+    filtros.value.registro_hasta = '';
     aplicarFiltros();
 };
 
 const setFechaHoy = () => {
     const hoy = obtenerFechaLocal();
-    filtros.value.fecha_desde = hoy;
-    filtros.value.fecha_hasta = hoy;
+    fechaDesde.value = hoy;
+    fechaHasta.value = hoy;
     aplicarFiltros();
 };
 
@@ -1409,6 +1496,14 @@ const formatFecha = (fecha) => {
     if (!fecha) return '—';
     const d = new Date(fecha);
     return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
+// Fechas sin hora ('YYYY-MM-DD'): se formatean sin pasar por Date para que
+// la zona horaria no las recorra un día.
+const formatFechaSolo = (fecha) => {
+    if (!fecha) return '—';
+    const [y, m, d] = String(fecha).slice(0, 10).split('-');
+    return `${d}/${m}/${y}`;
 };
 
 const formatFechaHora = (fecha) => {
@@ -1632,6 +1727,13 @@ const onLiquidado = () => {
     }, 1200);
 };
 
+// Si no tiene fondeadoras asignadas, "Nueva póliza" y "Nómina" no navegan.
+const avisarSinFondeadoras = (event) => {
+    if (!props.sin_fondeadoras) return;
+    event.preventDefault();
+    mostrarModal('warning', 'Sin cuentas fondeadoras', 'No tienes cuentas fondeadoras asignadas en esta empresa, por lo que no puedes generar pólizas. Pídele a un superusuario que te las asigne.');
+};
+
 const accionEditar = (record) => {
     if (record.id_movimiento) {
         router.get(route('movimientos.edit', record.id_movimiento));
@@ -1749,12 +1851,25 @@ onMounted(() => {
 
     const urlParams = new URLSearchParams(window.location.search);
     const hayPagina = urlParams.has('page');
-    const servidorTraeFecha = !!(props.filtros?.fecha_desde || props.filtros?.fecha_hasta || props.filtros?.factura_desde || props.filtros?.factura_hasta);
+    const servidorTraeFecha = !!(props.filtros?.fecha_desde || props.filtros?.fecha_hasta || props.filtros?.factura_desde || props.filtros?.factura_hasta || props.filtros?.registro_desde || props.filtros?.registro_hasta);
     const fechaQuitadaAdrede = urlParams.get('sin_fecha') === '1';
     const cambioDeEmpresa = empresaObjetivo !== empresaDelServidor;
 
-    if (!hayPagina && !servidorTraeFecha && !fechaQuitadaAdrede && vistaActual.value !== 'diferidas') {
-        const hoy = obtenerFechaLocal();
+    // Al RECARGAR la página (F5) la URL trae las fechas del último filtro; se
+    // regresa a "hoy" por fecha de póliza. Sólo se revisa en la primera carga
+    // del documento, no en cada visita de Inertia.
+    const esRecarga = !window.__ricIndexRecargaRevisada &&
+        performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload';
+    window.__ricIndexRecargaRevisada = true;
+
+    const hoy = obtenerFechaLocal();
+    const yaEsHoy = tipoFecha.value === 'poliza' &&
+        filtros.value.fecha_desde === hoy && filtros.value.fecha_hasta === hoy;
+
+    if (!hayPagina && vistaActual.value !== 'diferidas' && !yaEsHoy &&
+        (esRecarga || (!servidorTraeFecha && !fechaQuitadaAdrede))) {
+        Object.values(CAMPOS_FECHA).flat().forEach(k => { filtros.value[k] = ''; });
+        tipoFecha.value = 'poliza';
         filtros.value.fecha_desde = hoy;
         filtros.value.fecha_hasta = hoy;
         aplicarFiltros();
@@ -1973,6 +2088,45 @@ onMounted(() => {
     font-weight: 600 !important;
     padding: 0 16px !important;
     transition: all 0.3s ease !important;
+}
+
+/* Alternar Fecha póliza / Fecha factura */
+.tipo-fecha-toggle {
+    display: inline-flex;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.tipo-fecha-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.tipo-fecha-btn + .tipo-fecha-btn {
+    border-left: 1px solid #cbd5e1;
+}
+
+.tipo-fecha-btn:hover:not(.activo) {
+    background: #e2e8f0;
+    color: #1a3a5c;
+}
+
+.tipo-fecha-btn.activo {
+    background: linear-gradient(135deg, #1a3a5c, #2c5282);
+    color: white;
 }
 
 .btn-hoy-premium:hover {
@@ -2752,6 +2906,26 @@ onMounted(() => {
 
 /* --- FILTROS INFERIOR --- */
 /* Filtros de Diferidas: una celda por columna, mismo ancho en % que la tabla */
+.aviso-sin-fondeadoras {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1px solid #fdba74;
+    box-shadow: inset 4px 0 0 #ea580c;
+    color: #9a3412;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.btn-bloqueado {
+    opacity: 0.5;
+    filter: grayscale(0.4);
+    cursor: not-allowed;
+}
+
 .filtros-diferidas-fila {
     display: flex;
     width: 100%;

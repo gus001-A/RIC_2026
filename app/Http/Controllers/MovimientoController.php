@@ -34,8 +34,20 @@ public function index(Request $request)
             ->with('error', 'No tienes permiso para ver movimientos');
     }
 
+    // Por defecto el índice abre con la fecha de HOY (fecha de póliza), a menos
+    // que se pida otra fecha, se haya quitado a propósito (sin_fecha), se esté
+    // paginando o se trate de la vista de diferidas.
+    $traeFecha = $request->hasAny([
+        'fecha_desde', 'fecha_hasta', 'factura_desde', 'factura_hasta', 'registro_desde', 'registro_hasta',
+    ]);
+    if (!$traeFecha && !$request->boolean('sin_fecha') && !$request->has('page')
+        && $request->get('vista', 'normal') !== 'diferidas') {
+        $hoy = now()->toDateString();
+        $request->merge(['fecha_desde' => $hoy, 'fecha_hasta' => $hoy]);
+    }
+
     $empresas = auth()->user()->empresas()->where('activo', true)->get();
-    
+
     if ($empresas->isEmpty()) {
         return Inertia::render('Movimientos/Index', [
             'movimientos' => [
@@ -352,6 +364,7 @@ public function index(Request $request)
             'referencia' => $movimiento->poliza->folio ?? null,
             'referencia_adicional' => $movimiento->poliza->referencia ?? null,
             'fecha_poliza' => $movimiento->poliza->fecha_poliza ?? null,
+            'fecha_factura' => $movimiento->poliza?->fecha_factura?->format('Y-m-d'),
             'fecha_vencimiento' => $movimiento->poliza->fecha_vencimiento ?? null,
             'estatus' => $movimiento->poliza->estatus ?? null,
             'persona' => $movimiento->poliza->persona ? $movimiento->poliza->persona->nombre_completo : null,
@@ -391,7 +404,7 @@ public function index(Request $request)
         'fecha_desde', 'fecha_hasta', 'referencia', 
         'estatus', 'tipo_poliza', 'persona', 'cuenta', 
         'cuenta_fondeadora', 'nota', 'usuario',
-        'factura_desde', 'factura_hasta', 'estado_deuda',
+        'factura_desde', 'factura_hasta', 'registro_desde', 'registro_hasta', 'estado_deuda',
         'sort_by', 'sort_order', 'vista', 'mostrar_todos', 'solo_fiscales'
     ]);
 
@@ -436,6 +449,7 @@ public function index(Request $request)
         'vista' => $vista,
         'contadores' => $contadores,
         'cuentas_fondeadoras' => $cuentasFondeadoras,
+        'sin_fondeadoras' => $this->sinFondeadorasEnEmpresa($empresaId),
     ]);
 }
 
@@ -565,6 +579,7 @@ private function obtenerTraspasosAgrupados(Request $request, $empresaId, $empres
             'referencia' => $poliza->folio ?? null,
             'tipo_poliza' => $poliza->tipo_poliza ?? 'TRASPASO',
             'fecha_poliza' => $poliza->fecha_poliza ?? null,
+            'fecha_factura' => $poliza?->fecha_factura?->format('Y-m-d'),
             'fecha_vencimiento' => $poliza->fecha_vencimiento ?? null,
             'estatus' => $poliza->estatus ?? null,
             'persona' => $poliza->persona ? $poliza->persona->nombre_completo : null,
@@ -596,7 +611,7 @@ private function obtenerTraspasosAgrupados(Request $request, $empresaId, $empres
     $filtros = $request->only([
         'fecha_desde', 'fecha_hasta', 'referencia', 
         'estatus', 'persona', 'nota', 'usuario',
-        'factura_desde', 'factura_hasta',
+        'factura_desde', 'factura_hasta', 'registro_desde', 'registro_hasta',
         'sort_by', 'sort_order', 'vista', 'solo_fiscales'
     ]);
 
@@ -644,6 +659,7 @@ private function obtenerTraspasosAgrupados(Request $request, $empresaId, $empres
         'vista' => 'traspasos',
         'contadores' => $contadores,
         'cuentas_fondeadoras' => $cuentasFondeadoras,
+        'sin_fondeadoras' => $this->sinFondeadorasEnEmpresa($empresaId),
     ]);
 }
 
@@ -670,6 +686,11 @@ public function create()
     // Guardar en sesión para consistencia
     session(['empresa_movimientos' => $empresaId]);
     session(['empresa_seleccionada' => $empresaId]);
+
+    // Sin ninguna cuenta fondeadora asignada no se puede generar ninguna póliza.
+    if ($this->sinFondeadorasEnEmpresa($empresaId)) {
+        return redirect()->route('movimientos.index')->with('error', $this->mensajeSinFondeadoras());
+    }
 
     // 🔥 CUENTAS FONDEADORAS (solo fondeo_c = 1 y activas)
     $cuentasFondeadoras = Cuenta::where('id_empresa', $empresaId)
@@ -854,7 +875,7 @@ public function store(Request $request)
     }
 
     if ($request->filled('id_cuenta_fondeadora') && !$this->fondeadoraPermitida($request->id_cuenta_fondeadora)) {
-        $mensaje = 'No tienes asignada esa cuenta fondeadora. Pídele a un superusuario que te la asigne.';
+        $mensaje = $this->mensajeSinFondeadoras();
         return $this->respuestaErrorStore($request, $mensaje, ['id_cuenta_fondeadora' => [$mensaje]], 403);
     }
 
@@ -1585,6 +1606,11 @@ private function actualizarSaldosCuentasTraspaso($idPoliza)
             return $this->respuestaErrorStore($request, $validator->errors()->first(), $validator->errors()->toArray());
         }
 
+        $empresaTraspaso = Cuenta::find($request->id_cuenta_origen)?->id_empresa;
+        if ($this->sinFondeadorasEnEmpresa($empresaTraspaso)) {
+            return $this->respuestaErrorStore($request, $this->mensajeSinFondeadoras(), [], 403);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -2093,7 +2119,7 @@ public function showAbono(string $id)
         'cuentaFondeadora' => function($q) {
             $q->where('en_uso', true);
         },
-        'poliza.abonos'
+        'poliza.abonos.usuario'
     ])->find($id);
 
     if (!$movimiento) {
@@ -2240,12 +2266,17 @@ public function showAbono(string $id)
                 return [
                     'id' => $abono->id,
                     'monto_abonado' => $abono->monto_abonado,
-                    'fecha_abono' => $abono->fecha_abono,
+                    // Ya formateada en hora de México (sin conversiones en el navegador).
+                    'fecha_abono' => $abono->fecha_abono?->format('d/m/Y'),
+                    'registrado' => $abono->created_at?->format('d/m/Y h:i A'),
+                    'usuario' => $abono->usuario
+                        ? ($abono->usuario->nombre_usuario ?: $abono->usuario->nombre_completo)
+                        : null,
                     'referencia' => $abono->referencia,
                     'metodo_pago' => $abono->metodo_pago,
                     'nota' => $abono->nota
                 ];
-            }),
+            })->values(),
             'numero_abonos' => $abonos->count(),
             'es_por_pagar' => $movimiento->poliza->es_por_pagar,
             'ivas_heredados' => $ivasParaAbono,
@@ -2262,6 +2293,8 @@ public function showAbono(string $id)
         'tipos_iva' => $tiposIva,
         'saldo_fondeadora' => $saldoFondeadora,
         'saldo_suficiente' => $saldoSuficiente,
+        // Sin fondeadoras asignadas en la empresa no se puede abonar (se avisa en pantalla).
+        'sin_fondeadoras' => $this->sinFondeadorasEnEmpresa($movimiento->poliza->id_empresa),
     ]);
 }
 
@@ -2769,7 +2802,7 @@ public function showAbono(string $id)
 
             if ($cambioCuentaFondeadora && !$this->fondeadoraPermitida($nuevaCuentaFondeadora)) {
                 DB::rollBack();
-                return $errorResponse('No tienes asignada esa cuenta fondeadora. Pídele a un superusuario que te la asigne.', 403);
+                return $errorResponse($this->mensajeSinFondeadoras(), 403);
             }
 
             \Log::info('Datos anteriores para saldos:', [
@@ -3232,8 +3265,16 @@ public function showAbono(string $id)
         \Log::info('=== INICIO storeAbono ===');
         \Log::info('Datos recibidos:', $request->all());
 
+        // El formulario de abono es de Inertia: los errores regresan a la misma
+        // pantalla en el bag de errores (un JSON 403 no se mostraba y parecía
+        // que el botón "no hacía nada").
         if (!Gate::allows('crear-movimientos')) {
-            return response()->json(['success' => false, 'message' => 'No tienes permiso para crear abonos'], 403);
+            return back()->withErrors(['abono' => 'No tienes permiso para crear abonos']);
+        }
+
+        $polizaAbono = Poliza::find($request->id_poliza);
+        if ($polizaAbono && $this->sinFondeadorasEnEmpresa($polizaAbono->id_empresa)) {
+            return back()->withErrors(['abono' => $this->mensajeSinFondeadoras()]);
         }
 
         $validator = Validator::make($request->all(), [
@@ -3508,7 +3549,7 @@ public function showAbono(string $id)
             \Log::error('=== ERROR EN storeAbono ===');
             \Log::error('Mensaje:', ['message' => $e->getMessage()]);
             \Log::error('Trace:', ['trace' => $e->getTraceAsString()]);
-            return back()->with('error', 'Error al registrar el abono: ' . $e->getMessage())->withInput();
+            return back()->withErrors(['abono' => 'Error al registrar el abono: ' . $e->getMessage()])->withInput();
         }
     }
 
@@ -3598,6 +3639,11 @@ public function showAbono(string $id)
                 'success' => false,
                 'message' => 'No tienes permiso para liquidar pólizas'
             ], 403);
+        }
+
+        $movGuard = MovimientoPoliza::with('poliza')->find($request->id_movimiento);
+        if ($movGuard && $movGuard->poliza && $this->sinFondeadorasEnEmpresa($movGuard->poliza->id_empresa)) {
+            return response()->json(['success' => false, 'message' => $this->mensajeSinFondeadoras()], 403);
         }
 
         try {
@@ -3743,6 +3789,11 @@ public function showAbono(string $id)
             ], 403);
         }
 
+        $movGuard = MovimientoPoliza::with('poliza')->find($request->id_movimiento);
+        if ($movGuard && $movGuard->poliza && $this->sinFondeadorasEnEmpresa($movGuard->poliza->id_empresa)) {
+            return response()->json(['success' => false, 'message' => $this->mensajeSinFondeadoras()], 403);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -3855,6 +3906,11 @@ public function showAbono(string $id)
                 ->with('error', 'No tienes una empresa seleccionada.');
         }
 
+        // Sin ninguna cuenta fondeadora asignada no se puede generar ninguna póliza.
+        if ($this->sinFondeadorasEnEmpresa($empresaId)) {
+            return redirect()->route('movimientos.index')->with('error', $this->mensajeSinFondeadoras());
+        }
+
         // Sincronizar ambas claves para que storeNomina() (y cualquier otra
         // pantalla) use exactamente esta misma empresa.
         session(['empresa_movimientos' => $empresaId, 'empresa_seleccionada' => $empresaId]);
@@ -3938,6 +3994,10 @@ public function showAbono(string $id)
                 'success' => false,
                 'message' => 'No tienes permiso para crear movimientos'
             ], 403);
+        }
+
+        if ($request->filled('id_cuenta_fondeadora') && !$this->fondeadoraPermitida($request->id_cuenta_fondeadora)) {
+            return response()->json(['success' => false, 'message' => $this->mensajeSinFondeadoras()], 403);
         }
 
         $validator = Validator::make($request->all(), [
@@ -5473,6 +5533,11 @@ public function showAbono(string $id)
             ], 403);
         }
 
+        $movGuard = MovimientoPoliza::with('poliza')->find($request->id_movimiento);
+        if ($movGuard && $movGuard->poliza && $this->sinFondeadorasEnEmpresa($movGuard->poliza->id_empresa)) {
+            return response()->json(['success' => false, 'message' => $this->mensajeSinFondeadoras()], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'id_movimiento' => 'required|exists:movimientos_poliza,id',
         ]);
@@ -5863,18 +5928,39 @@ public function showAbono(string $id)
         if (!$cuenta) {
             return false;
         }
-        $ids = auth()->user()->idsFondeadorasRestringidas((int) $cuenta->id_empresa);
+        $ids = auth()->user()->idsFondeadorasAsignadas((int) $cuenta->id_empresa);
 
-        return $ids === null || in_array((int) $idCuenta, $ids, true);
+        return in_array((int) $idCuenta, $ids, true);
+    }
+
+    /** Mensaje cuando el usuario no tiene ninguna fondeadora asignada. */
+    private function mensajeSinFondeadoras(): string
+    {
+        return 'No tienes cuentas fondeadoras asignadas en esta empresa, por lo que no puedes generar pólizas. '
+            . 'Pídele a un superusuario que te las asigne.';
+    }
+
+    /** ¿El usuario actual NO tiene ninguna fondeadora asignada en la empresa? */
+    private function sinFondeadorasEnEmpresa($empresaId): bool
+    {
+        return !$empresaId || empty(auth()->user()->idsFondeadorasAsignadas((int) $empresaId));
     }
 
     /**
-     * Filtro por FECHA DE FACTURA (sólo pólizas fiscales). Es independiente de
-     * las fechas Desde/Hasta de siempre (fecha_poliza).
+     * Filtros por FECHA DE REGISTRO (created_at: cuándo se capturó en el sistema)
+     * y por FECHA DE FACTURA (sólo pólizas fiscales). Son independientes de las
+     * fechas Desde/Hasta de siempre (fecha_poliza = fecha del gasto).
      * $q es un builder de Poliza (o el closure de whereHas('poliza')).
      */
     private function aplicarFiltrosRegistroYFactura($q, Request $request): void
     {
+        if ($request->filled('registro_desde')) {
+            $q->whereDate('polizas.created_at', '>=', $request->registro_desde);
+        }
+        if ($request->filled('registro_hasta')) {
+            $q->whereDate('polizas.created_at', '<=', $request->registro_hasta);
+        }
+
         if ($request->filled('factura_desde') || $request->filled('factura_hasta')) {
             $q->where('polizas.categoria', 'FISCAL');
             if ($request->filled('factura_desde')) {

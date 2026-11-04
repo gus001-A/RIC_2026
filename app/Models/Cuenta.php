@@ -265,14 +265,14 @@ class Cuenta extends Model
 
 /**
  * Limita una consulta de fondeadoras a las que el usuario actual tiene
- * asignadas en esa empresa (si no tiene ninguna asignada, no restringe).
+ * asignadas en esa empresa. Sin ninguna asignada, no devuelve ninguna.
  */
 public function scopeFondeadorasAsignadas($query, $empresaId, $user = null)
 {
     $user = $user ?: auth()->user();
-    $ids = $user ? $user->idsFondeadorasRestringidas((int) $empresaId) : null;
+    $ids = $user ? $user->idsFondeadorasAsignadas((int) $empresaId) : [];
 
-    return $ids === null ? $query : $query->whereIn('cuentas.id_cuenta', $ids);
+    return $query->whereIn('cuentas.id_cuenta', $ids);
 }
 
 /**

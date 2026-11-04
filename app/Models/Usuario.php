@@ -51,25 +51,22 @@ class Usuario extends Authenticatable
     }
 
     /**
-     * IDs de las fondeadoras asignadas al usuario EN ESA EMPRESA, o null si no
-     * tiene ninguna asignada en ella (null = sin restricción: ve todas las
-     * fondeadoras de la empresa, así nadie pierde acceso al estrenar esto).
+     * IDs de las cuentas fondeadoras que el SUPERUSUARIO le asignó al usuario en
+     * ESA empresa. Si está vacío, el usuario NO puede usar ninguna fondeadora y,
+     * por lo tanto, no puede generar ningún tipo de póliza en esa empresa.
      */
-    public function idsFondeadorasRestringidas(int $empresaId): ?array
+    public function idsFondeadorasAsignadas(int $empresaId): array
     {
-        $ids = \DB::table('cuentas_fondeadoras_usuarios as cfu')
+        return \DB::table('cuentas_fondeadoras_usuarios as cfu')
             ->join('cuentas as c', 'c.id_cuenta', '=', 'cfu.id_cuenta')
             ->where('cfu.id_usuario', $this->id_usuario)
             ->where('c.id_empresa', $empresaId)
-            // Si una cuenta deja de ser fondeadora activa, su asignación se ignora
-            // (no debe dejar al usuario sin ninguna fondeadora por una fila vieja).
+            // Si una cuenta deja de ser fondeadora activa, su asignación se ignora.
             ->where('c.fondeo_c', 1)
             ->where('c.en_uso', true)
             ->pluck('cfu.id_cuenta')
             ->map(fn ($id) => (int) $id)
             ->all();
-
-        return $ids === [] ? null : $ids;
     }
 
     /**

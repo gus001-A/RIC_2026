@@ -181,12 +181,8 @@
                                     </label>
                                     <div class="input-wrapper input-with-prefix">
                                         <span class="input-prefix">$</span>
-                                        <input type="number" step="0.01"
-                                            :value="form.monto_directo === 0 ? '' : form.monto_directo"
-                                            @input="form.monto_directo = $event.target.value ? parseFloat($event.target.value) : null"
-                                            @focus="limpiarMonto('ingreso_egreso')"
-                                            @blur="formatearMonto('ingreso_egreso')" class="form-input"
-                                            :class="{ error: form.errors.monto_directo }" placeholder="0.00" min="0.01">
+                                        <MoneyInput v-model="form.monto_directo" class="form-input"
+                                            :class="{ error: form.errors.monto_directo }" placeholder="0.00" />
                                     </div>
                                     <div v-if="form.errors.monto_directo" class="error-text">{{
                                         form.errors.monto_directo }}
@@ -220,7 +216,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
-                                        Fecha <span class="required-star">*</span>
+                                        Fecha póliza (del gasto) <span class="required-star">*</span>
                                     </label>
                                     <div class="input-wrapper input-date-wrapper">
                                         <input type="date" v-model="form.fecha_poliza" class="form-input input-date"
@@ -233,6 +229,9 @@
                                     </div>
                                     <div v-if="form.errors.fecha_poliza" class="error-text">{{ form.errors.fecha_poliza
                                     }}</div>
+                                    <div class="registro-auto" title="Fecha de registro: la asigna el sistema al guardar">
+                                        Registro: <strong>{{ usuarioActual }}</strong> · {{ fechaHoraSistema }}
+                                    </div>
                                 </div>
                             </div>
 
@@ -246,11 +245,8 @@
                                         </span>
                                         <div class="input-wrapper input-with-prefix iva-input-wrap">
                                             <span class="input-prefix">$</span>
-                                            <input type="number" step="0.01"
-                                                :value="form.ivas[ivaId]?.monto === 0 || form.ivas[ivaId]?.monto === null ? '' : form.ivas[ivaId]?.monto"
-                                                @input="actualizarIvaMonto(ivaId, $event)"
-                                                @focus="limpiarIvaMonto(ivaId)" @blur="formatearIvaMonto(ivaId)"
-                                                class="form-input iva-input" placeholder="0.00" min="0">
+                                            <MoneyInput v-model="form.ivas[ivaId].monto"
+                                                class="form-input iva-input" placeholder="0.00" />
                                         </div>
                                         <span class="iva-detail-result">IVA: ${{
                                             formatNumberConComas(calcularIvaMonto(ivaId))
@@ -610,7 +606,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
-                                        Fecha <span class="required-star">*</span>
+                                        Fecha póliza <span class="required-star">*</span>
                                     </label>
                                     <div class="input-wrapper input-date-wrapper">
                                         <input type="date" v-model="formTraspaso.fecha_poliza"
@@ -624,6 +620,9 @@
                                     </div>
                                     <div v-if="formTraspaso.errors.fecha_poliza" class="error-text">{{
                                         formTraspaso.errors.fecha_poliza }}</div>
+                                    <div class="registro-auto" title="Fecha de registro: la asigna el sistema al guardar">
+                                        Registro: <strong>{{ usuarioActual }}</strong> · {{ fechaHoraSistema }}
+                                    </div>
                                 </div>
 
                                 <div class="form-group">
@@ -745,12 +744,9 @@
                                     </label>
                                     <div class="input-wrapper input-with-prefix">
                                         <span class="input-prefix">$</span>
-                                        <input type="number" step="0.01"
-                                            :value="formTraspaso.monto_directo === 0 ? '' : formTraspaso.monto_directo"
-                                            @input="formTraspaso.monto_directo = $event.target.value ? parseFloat($event.target.value) : null"
-                                            @focus="limpiarMonto('traspaso')" @blur="formatearMonto('traspaso')"
+                                        <MoneyInput v-model="formTraspaso.monto_directo"
                                             class="form-input" :class="{ error: formTraspaso.errors.monto_directo }"
-                                            placeholder="0.00" min="0.01">
+                                            placeholder="0.00" />
                                     </div>
                                     <div v-if="formTraspaso.errors.monto_directo" class="error-text">{{
                                         formTraspaso.errors.monto_directo }}</div>
@@ -830,12 +826,8 @@
                                         </span>
                                         <div class="input-wrapper input-with-prefix iva-input-wrap">
                                             <span class="input-prefix">$</span>
-                                            <input type="number" step="0.01"
-                                                :value="formTraspaso.ivas[ivaId]?.monto === 0 || formTraspaso.ivas[ivaId]?.monto === null ? '' : formTraspaso.ivas[ivaId]?.monto"
-                                                @input="actualizarIvaMontoTraspaso(ivaId, $event)"
-                                                @focus="limpiarIvaMontoTraspaso(ivaId)"
-                                                @blur="formatearIvaMontoTraspaso(ivaId)" class="form-input iva-input"
-                                                placeholder="0.00" min="0">
+                                            <MoneyInput v-model="formTraspaso.ivas[ivaId].monto"
+                                                class="form-input iva-input" placeholder="0.00" />
                                         </div>
                                         <span class="iva-detail-result">IVA: ${{
                                             formatNumberConComas(calcularIvaMontoTraspaso(ivaId)) }}</span>
@@ -1136,9 +1128,10 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MarcadoresModal from '@/Components/MarcadoresModal.vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
+import MoneyInput from '@/Components/MoneyInput.vue';
+import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useNotify } from '@/composables/useNotify';
 
 const notify = useNotify();
@@ -1166,6 +1159,23 @@ const xmlInputTraspaso = ref(null);
 const personas = ref(props.personas || []);
 const cuentaFondeadoraSeleccionada = ref(null);
 const fechaActual = ref(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }));
+
+// Fecha de REGISTRO: la asigna el sistema al guardar (created_at). Aquí sólo
+// se muestra quién registra y la fecha/hora actual (reloj en vivo).
+const page = usePage();
+const usuarioActual = computed(() => {
+    const u = page.props.auth?.user;
+    return u?.nombre_usuario || u?.nombre_completo || '—';
+});
+const ahora = ref(new Date());
+let relojRegistro = null;
+const fechaHoraSistema = computed(() => ahora.value.toLocaleString('es-MX', {
+    timeZone: 'America/Mexico_City',
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true
+}));
+onMounted(() => { relojRegistro = setInterval(() => { ahora.value = new Date(); }, 1000); });
+onBeforeUnmount(() => clearInterval(relojRegistro));
 const modalMarcadorVisible = ref(false);
 const guardandoMarcador = ref(false);
 const nuevoMarcador = ref({ nombre: '', descripcion: '' });
@@ -1206,80 +1216,6 @@ const formatNumberConComas = (value) => {
 
 // Mantener la función original para compatibilidad
 const formatNumber = formatNumberConComas;
-
-// ============================================
-// METODOS PARA MANEJAR EL MONTO (VACÍO / 0)
-// ============================================
-
-const limpiarMonto = (tipo) => {
-    if (tipo === 'ingreso_egreso') {
-        if (form.monto_directo === 0 || form.monto_directo === null) {
-            form.monto_directo = null;
-        }
-    } else {
-        if (formTraspaso.monto_directo === 0 || formTraspaso.monto_directo === null) {
-            formTraspaso.monto_directo = null;
-        }
-    }
-};
-
-const formatearMonto = (tipo) => {
-    if (tipo === 'ingreso_egreso') {
-        if (form.monto_directo === null || form.monto_directo === '') {
-            form.monto_directo = null;
-        }
-    } else {
-        if (formTraspaso.monto_directo === null || formTraspaso.monto_directo === '') {
-            formTraspaso.monto_directo = null;
-        }
-    }
-};
-
-// ============================================
-// METODOS PARA MANEJAR IVA (VACÍO / 0)
-// ============================================
-
-const actualizarIvaMonto = (ivaId, event) => {
-    const value = event.target.value;
-    if (value === '') {
-        form.ivas[ivaId].monto = null;
-    } else {
-        form.ivas[ivaId].monto = parseFloat(value);
-    }
-};
-
-const limpiarIvaMonto = (ivaId) => {
-    if (form.ivas[ivaId]?.monto === 0 || form.ivas[ivaId]?.monto === null) {
-        form.ivas[ivaId].monto = null;
-    }
-};
-
-const formatearIvaMonto = (ivaId) => {
-    if (form.ivas[ivaId]?.monto === null || form.ivas[ivaId]?.monto === '') {
-        form.ivas[ivaId].monto = null;
-    }
-};
-
-const actualizarIvaMontoTraspaso = (ivaId, event) => {
-    const value = event.target.value;
-    if (value === '') {
-        formTraspaso.ivas[ivaId].monto = null;
-    } else {
-        formTraspaso.ivas[ivaId].monto = parseFloat(value);
-    }
-};
-
-const limpiarIvaMontoTraspaso = (ivaId) => {
-    if (formTraspaso.ivas[ivaId]?.monto === 0 || formTraspaso.ivas[ivaId]?.monto === null) {
-        formTraspaso.ivas[ivaId].monto = null;
-    }
-};
-
-const formatearIvaMontoTraspaso = (ivaId) => {
-    if (formTraspaso.ivas[ivaId]?.monto === null || formTraspaso.ivas[ivaId]?.monto === '') {
-        formTraspaso.ivas[ivaId].monto = null;
-    }
-};
 
 // ============================================
 // COMPUTED - TOTALES PARA MOSTRAR
@@ -2470,6 +2406,20 @@ onMounted(() => {
     padding-right: 40px !important;
     -webkit-appearance: none;
     appearance: none;
+}
+
+/* Fecha de registro automática (solo lectura) */
+.registro-auto {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.registro-auto strong {
+    color: #334155;
 }
 
 .input-date-icon {

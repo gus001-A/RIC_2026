@@ -188,8 +188,8 @@
                                     </span>
                                     <div class="lote-campo">
                                         <span class="lote-campo-prefix">$</span>
-                                        <input type="number" step="0.01" min="0" v-model.number="loteMonto"
-                                               placeholder="Monto" class="form-input-premium lote-input-monto">
+                                        <MoneyInput v-model="loteMonto"
+                                               placeholder="Monto" class="form-input-premium lote-input-monto" />
                                     </div>
                                     <select v-model="loteCuentaFondeadora" class="form-input-premium form-select-premium lote-input-cuenta">
                                         <option value="">(no cambiar cuenta de fondo)</option>
@@ -237,8 +237,8 @@
                                             <td>
                                                 <div class="input-wrapper-premium" style="width: 100%;">
                                                     <span class="input-prefix-premium">$</span>
-                                                    <input type="number" step="0.01" v-model.number="empleado.monto"
-                                                           class="form-input-premium monto-input" placeholder="0.00" min="0">
+                                                    <MoneyInput v-model="empleado.monto"
+                                                           class="form-input-premium monto-input" placeholder="0.00" />
                                                 </div>
                                             </td>
                                             <td>
@@ -384,6 +384,7 @@
 
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 import MarcadoresModal from '@/Components/MarcadoresModal.vue';
 import { Link, router } from '@inertiajs/vue3';
 import axios from 'axios';

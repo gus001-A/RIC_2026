@@ -155,13 +155,12 @@
                                     </label>
                                     <div class="input-wrapper input-with-prefix">
                                         <span class="input-prefix">$</span>
-                                        <input type="number" step="0.01" v-model.number="form.monto_directo"
+                                        <MoneyInput v-model="form.monto_directo"
                                                @input="onMontoChange"
                                                class="form-input"
                                                :class="{ error: form.errors.monto_directo }"
                                                placeholder="0.00"
-                                               min="0.01"
-                                               :disabled="bloqueado">
+                                               :disabled="bloqueado" />
                                     </div>
                                     <div v-if="form.errors.monto_directo" class="error-text">{{ form.errors.monto_directo }}</div>
                                 </div>
@@ -214,16 +213,12 @@
                                         </span>
                                         <div class="input-wrapper input-with-prefix iva-input-wrap">
                                             <span class="input-prefix">$</span>
-                                            <input 
-                                                type="number" 
-                                                step="0.01" 
-                                                v-model.number="form.ivas[ivaId].monto"
+                                            <MoneyInput 
+                                                v-model="form.ivas[ivaId].monto"
                                                 @input="onIvaMontoChange"
                                                 class="form-input iva-input"
                                                 placeholder="0.00"
-                                                min="0"
-                                                :disabled="bloqueado"
-                                            >
+                                                :disabled="bloqueado" />
                                         </div>
                                         <span class="iva-detail-result">IVA: ${{ formatNumber(calcularIvaMonto(ivaId)) }}</span>
                                         <button type="button" @click="quitarIva(ivaId)" class="iva-remove-btn" :disabled="bloqueado"><i class="pi pi-times"></i></button>
@@ -542,13 +537,12 @@
                                     </label>
                                     <div class="input-wrapper input-with-prefix">
                                         <span class="input-prefix">$</span>
-                                        <input type="number" step="0.01" v-model.number="formTraspaso.monto_directo"
+                                        <MoneyInput v-model="formTraspaso.monto_directo"
                                                @input="onMontoTraspasoChange"
                                                class="form-input"
                                                :class="{ error: formTraspaso.errors.monto_directo }"
                                                placeholder="0.00"
-                                               min="0.01"
-                                               :disabled="bloqueado">
+                                               :disabled="bloqueado" />
                                     </div>
                                     <div v-if="formTraspaso.errors.monto_directo" class="error-text">{{ formTraspaso.errors.monto_directo }}</div>
                                 </div>
@@ -586,16 +580,12 @@
                                             </span>
                                             <div class="input-wrapper input-with-prefix iva-input-wrap">
                                                 <span class="input-prefix">$</span>
-                                                <input 
-                                                    type="number" 
-                                                    step="0.01" 
-                                                    v-model.number="formTraspaso.ivas[ivaId].monto"
+                                                <MoneyInput 
+                                                    v-model="formTraspaso.ivas[ivaId].monto"
                                                     @input="onIvaTraspasoChange"
                                                     class="form-input iva-input"
                                                     placeholder="0.00"
-                                                    min="0"
-                                                    :disabled="bloqueado"
-                                                >
+                                                    :disabled="bloqueado" />
                                             </div>
                                             <span class="iva-detail-result">IVA: ${{ formatNumber(calcularIvaMontoTraspaso(ivaId)) }}</span>
                                             <button type="button" @click="quitarIvaTraspaso(ivaId)" class="iva-remove-btn" :disabled="bloqueado"><i class="pi pi-times"></i></button>
@@ -817,6 +807,7 @@
 
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 import MarcadoresModal from '@/Components/MarcadoresModal.vue';
 import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';

@@ -176,14 +176,12 @@
                                     <div class="card-body">
                                         <div class="input-wrapper card-input-wrapper">
                                             <span class="input-prefix">$</span>
-                                            <input type="number" 
-                                                   step="0.01" 
-                                                   v-model.number="form.monto_iva_cero"
+                                            <MoneyInput 
+                                                   v-model="form.monto_iva_cero"
                                                    @input="calcularTotales"
                                                    class="form-input card-input"
                                                    :class="{ 'error': form.errors.monto_iva_cero }"
-                                                   placeholder="0.00"
-                                                   min="0">
+                                                   placeholder="0.00" />
                                         </div>
                                     </div>
                                     <div class="card-footer">
@@ -200,14 +198,12 @@
                                     <div class="card-body">
                                         <div class="input-wrapper card-input-wrapper">
                                             <span class="input-prefix">$</span>
-                                            <input type="number" 
-                                                   step="0.01" 
-                                                   v-model.number="form.monto_iva_dieciseis"
+                                            <MoneyInput 
+                                                   v-model="form.monto_iva_dieciseis"
                                                    @input="calcularTotales"
                                                    class="form-input card-input"
                                                    :class="{ 'error': form.errors.monto_iva_dieciseis }"
-                                                   placeholder="0.00"
-                                                   min="0">
+                                                   placeholder="0.00" />
                                         </div>
                                     </div>
                                     <div class="card-footer">
@@ -493,6 +489,7 @@
 
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 import { Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { ref, computed, onMounted, watch } from 'vue';
@@ -514,7 +511,7 @@ const props = defineProps({
 // DEBUG
 const pdfInput = ref(null);
 const xmlInput = ref(null);
-const fechaActual = ref(new Date().toISOString().split('T')[0]);
+const fechaActual = ref(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }));
 const processing = ref(false);
 const archivos = ref({ pdf: null, xml: null });
 

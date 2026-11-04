@@ -25,6 +25,16 @@ class AbonoPoliza extends Model
         'fecha_abono' => 'datetime',
     ];
 
+    // La nota SIEMPRE en mayúsculas (también la que arma el sistema).
+    protected static function booted()
+    {
+        static::saving(function ($abono) {
+            if (is_string($abono->nota) && $abono->nota !== '') {
+                $abono->nota = mb_strtoupper($abono->nota, 'UTF-8');
+            }
+        });
+    }
+
     // Relaciones
     public function poliza()
     {

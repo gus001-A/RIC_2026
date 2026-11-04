@@ -8,9 +8,8 @@ use Illuminate\Support\Facades\Schema;
  * Qué cuentas fondeadoras puede ver/usar cada usuario (la asigna el
  * SUPERUSUARIO, igual que la asignación de empresas).
  *
- * Regla: si un usuario NO tiene ninguna fondeadora asignada en una empresa,
- * ve todas las de esa empresa (así los usuarios existentes no pierden acceso);
- * en cuanto tiene al menos una asignada en esa empresa, sólo ve esas.
+ * Regla: un usuario SIN ninguna fondeadora asignada en una empresa no puede
+ * generar ningún tipo de póliza en ella; sólo usa las que tenga asignadas.
  */
 return new class extends Migration
 {

@@ -86,6 +86,17 @@ class Poliza extends Model
                 $poliza->estatus = 'CAPTURADO';
             }
         });
+
+        // Textos SIEMPRE en mayúsculas. El middleware ConvertirEntradaAMayusculas
+        // sólo cubre lo que captura el usuario; esto cubre también las notas que
+        // arma el sistema (liquidaciones, abonos, nóminas, etc.).
+        static::saving(function ($poliza) {
+            foreach (['nota', 'referencia', 'numero_factura'] as $campo) {
+                if (is_string($poliza->{$campo}) && $poliza->{$campo} !== '') {
+                    $poliza->{$campo} = mb_strtoupper($poliza->{$campo}, 'UTF-8');
+                }
+            }
+        });
     }
 
     /**

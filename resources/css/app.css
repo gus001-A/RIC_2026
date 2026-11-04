@@ -15,6 +15,20 @@
     }
 }
 
+/* ===== TODO LO QUE SE CAPTURA SE VE EN MAYÚSCULAS =====
+   El servidor ya lo guarda en mayúsculas (middleware ConvertirEntradaAMayusculas);
+   esto sólo hace que se vea así mientras se escribe. Contraseñas, correos y
+   URLs se quedan tal cual. */
+input:not([type="password"]):not([type="email"]):not([type="url"]):not([name*="email" i]):not([name*="correo" i]),
+textarea {
+    text-transform: uppercase;
+}
+
+input::placeholder,
+textarea::placeholder {
+    text-transform: none;
+}
+
 /* ===== SCROLLBAR PERSONALIZADA ===== */
 ::-webkit-scrollbar {
     width: 8px;

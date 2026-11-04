@@ -1286,7 +1286,11 @@ const mostrarModal = (type, title, message) => {
 // default). Así el usuario ve de inmediato la póliza que acaba de procesar,
 // en lugar de que "desaparezca" de la vista y crea que no se guardó nada.
 const irAIndexConFechaDePoliza = () => {
-    const fecha = props.movimiento?.fecha_poliza ? String(props.movimiento.fecha_poliza).slice(0, 10) : null;
+    // fecha_poliza llega en UTC (ISO con Z): se convierte a la fecha de México;
+    // cortar el texto con slice(0, 10) daba el día siguiente si era de noche.
+    const fecha = props.movimiento?.fecha_poliza
+        ? new Date(props.movimiento.fecha_poliza).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
+        : null;
     const params = fecha ? { fecha_desde: fecha, fecha_hasta: fecha } : {};
 
     // La vista "normal" del índice excluye diferidas y traspasos, así que si
