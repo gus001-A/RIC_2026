@@ -89,6 +89,7 @@
 
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { urlApp } from '@/utils/urlApp';
 import { computed } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import AuthShell from '@/Layouts/AuthShell.vue';
@@ -192,7 +193,7 @@ const submit = () => {
                 detail: 'Tu contraseña ha sido actualizada. Redirigiendo al inicio de sesión...',
                 life: 4000,
             });
-            setTimeout(() => { window.location.href = '/login'; }, 3000);
+            setTimeout(() => { window.location.href = urlApp('/login'); }, 3000);
         },
         onFinish: () => form.reset('password', 'password_confirmation'),
     });

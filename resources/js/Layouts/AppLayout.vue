@@ -8,7 +8,7 @@
                 <div class="flex justify-between items-center h-16">
                     <!-- Logo - Ahora es el elemento principal a la izquierda -->
                     <div class="flex items-center gap-8">
-                        <Link :href="'/dashboard'" class="flex items-center gap-3 group">
+                        <Link :href="urlApp('/dashboard')" class="flex items-center gap-3 group">
                             <div class="relative">
                                 <img 
                                     :src="logoImage"
@@ -29,10 +29,10 @@
                             <!-- Movimientos -->
                             <Link 
                                 v-if="permisos?.puede_ver"
-                                :href="'/movimientos'"
+                                :href="urlApp('/movimientos')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/movimientos') 
+                                    enSeccion($page.url, '/movimientos') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -43,17 +43,17 @@
                                     </svg>
                                     Movimientos
                                 </span>
-                                <span v-if="$page.url.startsWith('/movimientos')" 
+                                <span v-if="enSeccion($page.url, '/movimientos')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
 
                             <!-- Personas -->
                             <Link 
                                 v-if="permisos?.puede_ver_personas"
-                                :href="'/personas'"
+                                :href="urlApp('/personas')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/personas') 
+                                    enSeccion($page.url, '/personas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -64,17 +64,17 @@
                                     </svg>
                                     Personas
                                 </span>
-                                <span v-if="$page.url.startsWith('/personas')" 
+                                <span v-if="enSeccion($page.url, '/personas')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
 
                             <!-- Cuentas -->
                             <Link 
                                 v-if="permisos?.puede_ver_cuentas"
-                                :href="'/cuentas'"
+                                :href="urlApp('/cuentas')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/cuentas') 
+                                    enSeccion($page.url, '/cuentas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -85,17 +85,17 @@
                                     </svg>
                                     Cuentas
                                 </span>
-                                <span v-if="$page.url.startsWith('/cuentas')" 
+                                <span v-if="enSeccion($page.url, '/cuentas')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
 
                             <!-- Usuarios - Solo ADMINISTRADOR, AUDITOR, SUPERUSUARIO -->
                             <Link 
                                 v-if="permisos?.puede_ver_usuarios"
-                                :href="'/usuarios'"
+                                :href="urlApp('/usuarios')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/usuarios') 
+                                    enSeccion($page.url, '/usuarios') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -107,17 +107,17 @@
                                     Usuarios
                                     <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">Admin</span>
                                 </span>
-                                <span v-if="$page.url.startsWith('/usuarios')" 
+                                <span v-if="enSeccion($page.url, '/usuarios')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
 
                             <!-- Empresas - Solo SUPERUSUARIO -->
                             <Link 
                                 v-if="permisos?.puede_ver_empresas"
-                                :href="'/empresas'"
+                                :href="urlApp('/empresas')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/empresas') 
+                                    enSeccion($page.url, '/empresas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -129,17 +129,17 @@
                                     Empresas
                                     <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Super</span>
                                 </span>
-                                <span v-if="$page.url.startsWith('/empresas')" 
+                                <span v-if="enSeccion($page.url, '/empresas')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
 
                             <!-- Reportes -->
                             <Link 
                                 v-if="permisos?.puede_ver_reportes"
-                                :href="'/reportes'"
+                                :href="urlApp('/reportes')"
                                 class="relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
                                 :class="[
-                                    $page.url.startsWith('/reportes') 
+                                    enSeccion($page.url, '/reportes') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -150,7 +150,7 @@
                                     </svg>
                                     Reportes
                                 </span>
-                                <span v-if="$page.url.startsWith('/reportes')" 
+                                <span v-if="enSeccion($page.url, '/reportes')" 
                                       class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#0A1628] rounded-full"></span>
                             </Link>
                         </div>
@@ -202,7 +202,7 @@
                                     <!-- SOLO CERRAR SESIÓN - ELIMINADO MI PERFIL Y CONFIGURACIÓN -->
                                     <div class="py-1">
                                         <!-- Cerrar sesión -->
-                                        <DropdownLink :href="'/logout'" method="post" as="button" 
+                                        <DropdownLink :href="urlApp('/logout')" method="post" as="button" 
                                                       class="text-red-600 hover:bg-red-50/80 mt-1">
                                             <span class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition-all duration-200">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,10 +240,10 @@
                         <div class="py-3 border-t border-gray-200/30 space-y-1">
                             <!-- Dashboard -->
                             <Link
-                                :href="'/dashboard'"
+                                :href="urlApp('/dashboard')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/dashboard') 
+                                    enSeccion($page.url, '/dashboard') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -260,10 +260,10 @@
                             <!-- Movimientos -->
                             <Link
                                 v-if="permisos?.puede_ver"
-                                :href="'/movimientos'"
+                                :href="urlApp('/movimientos')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/movimientos') 
+                                    enSeccion($page.url, '/movimientos') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -280,10 +280,10 @@
                             <!-- Personas -->
                             <Link
                                 v-if="permisos?.puede_ver_personas"
-                                :href="'/personas'"
+                                :href="urlApp('/personas')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/personas') 
+                                    enSeccion($page.url, '/personas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -300,10 +300,10 @@
                             <!-- Cuentas -->
                             <Link
                                 v-if="permisos?.puede_ver_cuentas"
-                                :href="'/cuentas'"
+                                :href="urlApp('/cuentas')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/cuentas') 
+                                    enSeccion($page.url, '/cuentas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -320,10 +320,10 @@
                             <!-- Usuarios -->
                             <Link
                                 v-if="permisos?.puede_ver_usuarios"
-                                :href="'/usuarios'"
+                                :href="urlApp('/usuarios')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/usuarios') 
+                                    enSeccion($page.url, '/usuarios') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -341,10 +341,10 @@
                             <!-- Empresas -->
                             <Link
                                 v-if="permisos?.puede_ver_empresas"
-                                :href="'/empresas'"
+                                :href="urlApp('/empresas')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/empresas') 
+                                    enSeccion($page.url, '/empresas') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -362,10 +362,10 @@
                             <!-- Reportes -->
                             <Link
                                 v-if="permisos?.puede_ver_reportes"
-                                :href="'/reportes'"
+                                :href="urlApp('/reportes')"
                                 class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 hover:translate-x-1"
                                 :class="[
-                                    $page.url.startsWith('/reportes') 
+                                    enSeccion($page.url, '/reportes') 
                                         ? 'text-[#0A1628] bg-[#0A1628]/5' 
                                         : 'text-gray-600 hover:text-[#0A1628] hover:bg-[#0A1628]/5'
                                 ]"
@@ -404,6 +404,7 @@
 
 <script setup>
 import { Link, usePage, Head } from '@inertiajs/vue3';
+import { urlApp, enSeccion } from '@/utils/urlApp';
 import { ref, computed } from 'vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';

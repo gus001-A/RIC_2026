@@ -627,6 +627,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import axios from 'axios';
+import { urlApp } from '@/utils/urlApp';
 import { useNotify } from '@/composables/useNotify';
 
 // ============================================
@@ -905,7 +906,7 @@ const verificarCodigo = async () => {
     
     timeoutVerificar = setTimeout(async () => {
         try {
-            const response = await axios.get('/cuentas/verificar-codigo', {
+            const response = await axios.get(urlApp('/cuentas/verificar-codigo'), {
                 params: {
                     empresa_id: empresaId,
                     codigo: codigo
@@ -943,7 +944,7 @@ const verificarCodigoHija = async () => {
     
     timeoutVerificarHija = setTimeout(async () => {
         try {
-            const response = await axios.get('/cuentas/verificar-codigo', {
+            const response = await axios.get(urlApp('/cuentas/verificar-codigo'), {
                 params: {
                     empresa_id: empresaId,
                     codigo: codigo
@@ -978,7 +979,7 @@ const cargarCuentasResultados = async (empresaId = null) => {
     }
 
     try {
-        const response = await axios.get('/cuentas/get-cuentas-resultados', {
+        const response = await axios.get(urlApp('/cuentas/get-cuentas-resultados'), {
             params: {
                 empresa_id: id
             }

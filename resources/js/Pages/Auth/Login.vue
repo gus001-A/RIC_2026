@@ -73,6 +73,7 @@
 
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { urlApp } from '@/utils/urlApp';
 import { onMounted } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import AuthShell from '@/Layouts/AuthShell.vue';
@@ -98,7 +99,7 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post('/login', {
+    form.post(urlApp('/login'), {
         onError: (errors) => {
             if (errors.username || errors.password || errors.email) {
                 toast.add({

@@ -1,2 +1,2 @@
-# Los documentos y fotos de las pólizas SÍ se guardan en el repositorio
-# (PDF/XML fiscales, recursos de pólizas, documentos de personas).
+*
+!.gitignore
