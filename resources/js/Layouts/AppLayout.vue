@@ -399,6 +399,9 @@
         <!-- Notificaciones y confirmaciones globales (PrimeVue) -->
         <Toast position="top-center" />
         <ConfirmDialog />
+
+        <!-- Ricky, el asistente -->
+        <AsistenteRicky v-if="page.props.auth?.user" />
     </div>
 </template>
 
@@ -411,6 +414,7 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import Toast from 'primevue/toast';
 import ConfirmDialog from 'primevue/confirmdialog';
 import { useFlashMessages } from '@/composables/useFlashMessages';
+import AsistenteRicky from '@/Components/AsistenteRicky.vue';
 
 // IMPORTAR EL LOGO DESDE resources/js/images/logo.png
 import logoImage from '@/images/logo.png';

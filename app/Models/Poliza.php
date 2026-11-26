@@ -15,6 +15,7 @@ class Poliza extends Model
     public $timestamps = true;
 
     protected $fillable = [
+        'id_poliza_diferida', // póliza diferida de la que viene este abono / liquidación
         'id_empresa',
         'fecha_poliza',
         'fecha_vencimiento',

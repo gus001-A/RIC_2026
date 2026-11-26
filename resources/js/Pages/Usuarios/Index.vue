@@ -28,7 +28,7 @@
         </template>
 
         <div class="py-6">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-full px-4 sm:px-6 lg:px-8">
                 <!-- Stats Cards -->
                 <div class="stats-grid-usuarios mb-6">
                     <div class="stats-card-enhanced">
@@ -91,7 +91,9 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
+            <div class="usuarios-table-container px-4 sm:px-6 lg:px-8">
                 <!-- Tabla Premium -->
                 <div class="table-wrapper-premium">
                     <div class="table-header-ultra">
@@ -118,7 +120,7 @@
                         :loading="loading"
                         data-key="id_usuario"
                         row-hover
-                        table-style="min-width: 60rem"
+                        table-style="width: 100%; min-width: 60rem"
                         class="usuario-table-ultra"
                     >
                         <template #empty>
@@ -699,6 +701,10 @@ const confirmarRestaurar = (usuario) => {
 
 <style scoped>
 /* ===== HEADER ===== */
+:global(.min-h-screen > header:has(.header-premium) > .max-w-7xl) {
+    max-width: none;
+}
+
 .header-premium {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
     border-radius: 20px;

@@ -5,10 +5,11 @@
         <form @submit.prevent="submit" class="space-y-5">
             <!-- Usuario -->
             <div class="space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700">Nombre de Usuario</label>
+                <label for="username" class="text-sm font-semibold text-slate-700">Nombre de Usuario</label>
                 <IconField>
                     <InputIcon class="pi pi-user" />
                     <InputText
+                        id="username"
                         v-model="form.username"
                         placeholder="Ingresa tu usuario"
                         class="w-full auth-input"
@@ -22,8 +23,9 @@
 
             <!-- Contraseña -->
             <div class="space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700">Contraseña</label>
+                <label for="password" class="text-sm font-semibold text-slate-700">Contraseña</label>
                 <Password
+                    input-id="password"
                     v-model="form.password"
                     placeholder="Ingresa tu contraseña"
                     :feedback="false"
@@ -45,7 +47,7 @@
                 </label>
                 <Link
                     :href="route('password.request')"
-                    class="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 flex items-center gap-1"
+                    class="flex items-center gap-1 text-sm font-medium text-blue-800 transition-colors duration-200 hover:text-blue-950"
                 >
                     <i class="pi pi-question-circle text-xs"></i>
                     ¿Olvidaste tu contraseña?
@@ -62,9 +64,9 @@
             />
 
             <div class="text-center pt-3">
-                <div class="inline-flex items-center gap-2.5 px-5 py-2.5 bg-gray-50/80 backdrop-blur-sm rounded-full border border-gray-200/50 shadow-sm">
-                    <i class="pi pi-shield text-gray-400"></i>
-                    <span class="text-xs text-gray-500 font-light">Sistema de acceso restringido</span>
+                <div class="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-5 py-2.5">
+                    <i class="pi pi-shield text-slate-500"></i>
+                    <span class="text-xs text-slate-600">Sistema de acceso restringido</span>
                 </div>
             </div>
         </form>
@@ -129,43 +131,44 @@ onMounted(() => {
 </script>
 
 <style scoped>
-::selection {
-    background: linear-gradient(to right, #3b82f6, #1a3a5c);
-    color: white;
+:deep(.auth-input::selection) {
+    background-color: #1a3a5c;
+    color: #fff;
 }
 
 :deep(.auth-input) {
-    border-radius: 1rem;
-    border: 2px solid #e5e7eb;
-    background: rgba(249, 250, 251, 0.5);
-    padding: 0.875rem 1rem;
-    transition: all 0.2s ease;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #0f172a;
+    padding: 0.8rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
     width: 100%;
 }
 
 :deep(.auth-input:hover) {
-    border-color: #3b82f6;
-    background: #fff;
+    border-color: #94a3b8;
 }
 
 :deep(.auth-input:focus) {
-    border-color: #3b82f6;
+    border-color: #1a3a5c;
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.14);
 }
 
 .auth-submit-btn {
     height: 3rem;
     font-weight: 600;
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     border: 0;
-    background: linear-gradient(to right, #2563eb, #1d4ed8, #4338ca);
-    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
-    transition: all 0.3s ease;
+    background: #173b5b;
+    box-shadow: 0 8px 18px -8px rgba(23, 59, 91, 0.65);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .auth-submit-btn:hover {
-    background: linear-gradient(to right, #1d4ed8, #1e40af, #3730a3);
-    box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.4);
+    background: #102b45;
+    box-shadow: 0 10px 22px -8px rgba(16, 43, 69, 0.7);
+    transform: translateY(-1px);
 }
 </style>

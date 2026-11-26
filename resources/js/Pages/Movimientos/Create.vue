@@ -2115,7 +2115,52 @@ onMounted(() => {
     }
 
     buscarPersonas('');
+    aplicarDatosDeRicky();
 });
+
+// ============================================
+// DATOS DE RICKY (el asistente)
+// ============================================
+// Ricky abre esta pantalla con ?ricky=1&tipo=…&monto=…: solo precarga los datos;
+// el usuario los revisa, elige la cuenta y guarda como siempre.
+const aplicarDatosDeRicky = async () => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has('ricky')) return;
+
+    const tipo = q.get('tipo');
+    const monto = parseFloat(q.get('monto'));
+    const fecha = q.get('fecha');
+    const nota = q.get('nota');
+
+    if (tipo === 'TRASPASO') {
+        seleccionarTipo('TRASPASO');
+        if (monto > 0) formTraspaso.monto_directo = monto;
+        if (fecha) formTraspaso.fecha_poliza = fecha;
+        if (nota) formTraspaso.nota = nota;
+        return;
+    }
+
+    if (tipo === 'INGRESO' || tipo === 'EGRESO') form.tipo_poliza = tipo;
+
+    // La persona va primero: al elegirla se cargan los datos de su última póliza
+    // y luego se respetan los que dio Ricky.
+    const idPersona = Number(q.get('persona_id'));
+    if (idPersona) {
+        if (!personas.value.some(p => Number(p.id_persona) === idPersona)) {
+            personas.value = [{ id_persona: idPersona, nombre_completo: q.get('persona_nombre') || '' }, ...personas.value];
+        }
+        form.id_persona = idPersona;
+        await onPersonaChange();
+    }
+
+    if (monto > 0) form.monto_directo = monto;
+    if (fecha) form.fecha_poliza = fecha;
+    if (nota) form.nota = nota;
+    if (q.get('por_pagar') === '1') {
+        form.es_por_pagar = true;
+        if (q.get('vencimiento')) form.fecha_vencimiento = q.get('vencimiento');
+    }
+};
 </script>
 
 

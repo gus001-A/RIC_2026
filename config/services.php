@@ -28,6 +28,16 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Ricky (asistente) con Gemini: la clave solo en el .env
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        'model_respaldo' => env('GEMINI_MODEL_RESPALDO'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 12),
+        // Solo para equipos sin certificados del sistema (p. ej. PHP de Windows en local); en el servidor va vacío.
+        'ca_bundle' => env('GEMINI_CA_BUNDLE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

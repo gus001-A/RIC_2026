@@ -157,6 +157,7 @@ public function index(Request $request)
     });
 
     // Filtros específicos por vista
+    $filtrosVista = function ($query) use ($vista, $request) {
     if ($vista === 'diferidas') {
         // 🔥 Las diferidas que ya se liquidaron por completo dejan de mostrarse
         // aquí (no se borran, solo se ocultan de esta vista).
@@ -182,6 +183,8 @@ public function index(Request $request)
             $q->where('es_por_pagar', false);
         });
     }
+    };
+    $filtrosVista($query);
 
     // Filtros de búsqueda
     if ($request->filled('fecha_desde')) {
@@ -310,6 +313,7 @@ public function index(Request $request)
     // no solo sobre la página que se está viendo. Se calcula ANTES de paginar:
     // paginate() deja LIMIT/OFFSET en el builder y en la página 2+ el SUM
     // saldría en 0 (el offset salta la única fila del agregado).
+    // Los totales siguen los filtros (fechas incluidas): se calculan sobre lo filtrado.
     $queryTotales = (clone $query)->reorder();
     $resumenTotales = [
         'ingresos' => round((float) (clone $queryTotales)->where('movimientos_poliza.monto', '>', 0)->sum('movimientos_poliza.monto'), 2),
@@ -330,6 +334,9 @@ public function index(Request $request)
         $resumenTotales['pendiente'] = round($filasDiferidas->sum(function ($fila) use ($abonosPorPoliza) {
             return abs((float) $fila->monto) - (float) ($abonosPorPoliza[$fila->id_poliza] ?? 0);
         }), 2);
+        // Resumen propio de Diferidas: cuánto se debe en total, cuánto se ha abonado y lo que falta.
+        $resumenTotales['adeudo'] = round($filasDiferidas->sum(fn ($fila) => abs((float) $fila->monto)), 2);
+        $resumenTotales['abonado'] = round($filasDiferidas->sum(fn ($fila) => (float) ($abonosPorPoliza[$fila->id_poliza] ?? 0)), 2);
     }
 
     // withQueryString() conserva TODOS los filtros/empresa/orden en los enlaces
@@ -2009,6 +2016,8 @@ private function actualizarSaldosCuentasTraspaso($idPoliza)
             'estatus_texto' => $this->getEstatusTexto($estatus),
             'es_por_pagar' => $esPorPagar,
             'referencia' => $movimiento->poliza->referencia,
+            // Si es un abono/liquidación: folio de la póliza diferida y enlace a su ficha
+            'abono_de' => $this->polizaOrigenAbono($movimiento->poliza),
             'nota' => $movimiento->poliza->nota,
             'es_ingreso_egreso' => $esIngresoEgreso,
             'es_traspaso' => $esTraspaso,
@@ -2099,6 +2108,25 @@ private function actualizarSaldosCuentasTraspaso($idPoliza)
             'permisos' => $permisos,
         ]);
     }
+
+/** Póliza diferida de la que salió este abono (folio y movimiento para enlazar a su ficha). */
+private function polizaOrigenAbono($poliza): ?array
+{
+    if (!$poliza || !$poliza->id_poliza_diferida) {
+        return null;
+    }
+    $origen = Poliza::find($poliza->id_poliza_diferida);
+    if (!$origen) {
+        return null;
+    }
+    $mov = MovimientoPoliza::where('id_poliza', $origen->id)->value('id');
+    return [
+        'folio' => $origen->folio,
+        'tipo' => str_starts_with((string) $poliza->referencia, 'LIQ-') ? 'Liquidación' : 'Abono',
+        'id_movimiento' => $mov,
+        'url' => $mov ? route('movimientos.show', $mov) : null,
+    ];
+}
 
 public function showAbono(string $id)
 {
@@ -3413,6 +3441,7 @@ public function showAbono(string $id)
                 'estatus' => $estatusInicial,
                 'es_por_pagar' => false,
                 'referencia' => $referenciaAbono,
+                'id_poliza_diferida' => $polizaDiferida->id,
                 'nota' => $request->nota ?? 'Abono a póliza diferida ' . $polizaDiferida->folio,
                 'id_persona' => $polizaDiferida->id_persona,
                 'id_usuario_creador' => auth()->id(),
@@ -3710,6 +3739,7 @@ public function showAbono(string $id)
                 'estatus' => 'CAPTURADO',
                 'es_por_pagar' => false,
                 'referencia' => 'LIQ-' . $poliza->folio . '-' . date('YmdHis'),
+                'id_poliza_diferida' => $poliza->id,
                 'nota' => 'Liquidación de póliza ' . $poliza->folio . ' - Cuenta fondeadora: ' . $cuentaFondeadora->nombre_cuenta,
                 'id_persona' => $poliza->id_persona,
                 'id_usuario_creador' => auth()->id(),

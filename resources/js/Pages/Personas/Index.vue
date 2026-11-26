@@ -473,6 +473,10 @@ const procesarCambioEstado = (persona) => {
 
 <style scoped>
 /* ===== HEADER PREMIUM ===== */
+:global(.min-h-screen > header:has(.header-premium) > .max-w-7xl) {
+    max-width: none;
+}
+
 .header-premium {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
     border-radius: 20px;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AsistenteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\DashboardController;
@@ -24,6 +25,13 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 // ✅ TODAS LAS RUTAS DE MOVIMIENTOS JUNTAS Y EN ORDEN
+// Ricky (asistente)
+Route::middleware(['auth'])->prefix('asistente')->name('asistente.')->group(function () {
+    Route::post('/', [AsistenteController::class, 'mensaje'])->middleware('throttle:60,1')->name('mensaje');
+    Route::get('/resumen', [AsistenteController::class, 'resumen'])->middleware('throttle:30,1')->name('resumen');
+    Route::get('/personas', [AsistenteController::class, 'personas'])->name('personas');
+});
+
 Route::middleware(['auth'])->group(function () {
     // ============================================
     // 📍 DIRECCIONES (catálogo estados/municipios + búsqueda por CP)

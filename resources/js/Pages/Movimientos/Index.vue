@@ -661,9 +661,9 @@
                     </div>
                 </div>
 
-                <!-- RESUMEN DE TOTALES (fuera de la tabla) -->
+                <!-- RESUMEN DE TOTALES (fuera de la tabla): se calculan con los filtros, incluidas las fechas -->
                 <div
-                    v-if="empresas.length > 0 && movimientos.data && movimientos.data.length > 0"
+                    v-if="empresas.length > 0"
                     class="resumen-totales-wrapper resumen-totales-externo"
                 >
                     <div class="resumen-totales-container-grande">
@@ -671,7 +671,42 @@
                             <span class="resumen-totales-title-grande">Resumen de Totales</span>
                         </div>
                         <div class="resumen-totales-items-grande">
-                            <div class="total-item-grande total-ingresos">
+                            <!-- Diferidas: lo que se debe, lo abonado y lo que falta por pagar -->
+                            <div v-if="vistaActual === 'diferidas'" class="total-item-grande total-ingresos">
+                                <div class="total-icon-grande">
+                                    <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                </div>
+                                <div class="total-info-grande">
+                                    <span class="total-label-grande">Total adeudado</span>
+                                    <span class="total-value-grande ingresos-value">${{ formatNumber(totalAdeudo) }}</span>
+                                </div>
+                            </div>
+                            <div v-if="vistaActual === 'diferidas'" class="total-item-grande total-saldo-neto">
+                                <div class="total-icon-grande saldo-icon">
+                                    <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <div class="total-info-grande">
+                                    <span class="total-label-grande">Total abonado</span>
+                                    <span class="total-value-grande saldo-net-value">${{ formatNumber(totalAbonado) }}</span>
+                                </div>
+                            </div>
+                            <div v-if="vistaActual === 'diferidas'" class="total-item-grande total-egresos">
+                                <div class="total-icon-grande">
+                                    <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="total-info-grande">
+                                    <span class="total-label-grande">Saldo pendiente</span>
+                                    <span class="total-value-grande egresos-value">${{ formatNumber(totalPendiente) }}</span>
+                                </div>
+                            </div>
+
+                            <div v-if="vistaActual !== 'diferidas'" class="total-item-grande total-ingresos">
                                 <div class="total-icon-grande">
                                     <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -683,7 +718,7 @@
                                 </div>
                             </div>
 
-                            <div class="total-item-grande total-egresos">
+                            <div v-if="vistaActual !== 'diferidas'" class="total-item-grande total-egresos">
                                 <div class="total-icon-grande">
                                     <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
@@ -707,7 +742,7 @@
                                 </div>
                             </div>
 
-                            <div class="total-item-grande total-saldo-neto">
+                            <div v-if="vistaActual !== 'diferidas'" class="total-item-grande total-saldo-neto">
                                 <div class="total-icon-grande saldo-icon">
                                     <svg class="total-icon-svg-grande" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
@@ -1039,6 +1074,7 @@ const cuentasFondeadorasDisponibles = computed(() => {
 const getColumnasDisponibles = () => {
     if (vistaActual.value === 'diferidas') {
         return [
+            { key: 'referencia', title: 'Folio', required: true, visibleByDefault: true },
             { key: 'vencimiento', title: 'Vencimiento', required: true, visibleByDefault: true },
             { key: 'persona', title: 'Persona', required: true, visibleByDefault: true },
             { key: 'nota', title: 'Nota', required: false, visibleByDefault: true },
@@ -1047,7 +1083,6 @@ const getColumnasDisponibles = () => {
             { key: 'saldo_pendiente', title: 'Saldo Pendiente', required: true, visibleByDefault: true },
             { key: 'usuario', title: 'Usuario', required: false, visibleByDefault: true },
             { key: 'recurso', title: 'Recurso', required: false, visibleByDefault: true },
-            { key: 'pdf', title: 'PDF', required: false, visibleByDefault: true },
             { key: 'acciones', title: 'Acciones', required: true, visibleByDefault: true },
         ];
     } else if (vistaActual.value === 'traspasos') {
@@ -1108,6 +1143,8 @@ const columnasTraspasos = [
 ];
 
 const columnasDiferidas = [
+    // Folio de la póliza (con su PDF fiscal al lado, como en pólizas normales)
+    { title: 'Folio', key: 'referencia', width: '8%', sorter: true },
     { title: 'Vencimiento', key: 'vencimiento', width: '9%', align: 'center', sorter: true },
     { title: 'Persona', key: 'persona', width: '12%' },
     { title: 'Nota', key: 'nota', width: '15%' },
@@ -1116,11 +1153,10 @@ const columnasDiferidas = [
     { title: 'Saldo Pendiente', key: 'saldo_pendiente', width: '11%', align: 'right' },
     { title: 'Usuario', key: 'usuario', width: '9%' },
     { title: 'Recurso', key: 'recurso', width: '9%', align: 'center' },
-    { title: 'PDF', key: 'pdf', width: '5%', align: 'center' },
     { title: 'Acciones', key: 'acciones', width: '14%', align: 'center' }
 ];
 
-const pdfJuntoAReferencia = computed(() => vistaActual.value !== 'diferidas' && vistaActual.value !== 'traspasos');
+const pdfJuntoAReferencia = computed(() => vistaActual.value !== 'traspasos');
 
 const columnasActuales = computed(() => {
     let todasLasColumnas = [];
@@ -1171,6 +1207,10 @@ const totalTraspasos = computed(() => {
     if (!props.movimientos.data) return 0;
     return props.movimientos.data.reduce((sum, item) => sum + Math.abs(item.monto || 0), 0);
 });
+
+// Diferidas: total adeudado y total abonado de TODO lo filtrado (lo calcula el servidor)
+const totalAdeudo = computed(() => Number(props.resumen_totales?.adeudo) || 0);
+const totalAbonado = computed(() => Number(props.resumen_totales?.abonado) || 0);
 
 const saldoNeto = computed(() => {
     return totalIngresos.value - totalEgresos.value;

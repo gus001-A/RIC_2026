@@ -97,6 +97,15 @@
                                 <span class="info-label">Referencia</span>
                                 <span class="info-value">{{ movimiento.referencia }}</span>
                             </div>
+
+                            <!-- Abono / liquidación: de qué póliza diferida viene -->
+                            <div class="info-item info-item-abono" v-if="movimiento.abono_de">
+                                <span class="info-label">{{ movimiento.abono_de.tipo }} de la póliza</span>
+                                <Link v-if="movimiento.abono_de.url" :href="movimiento.abono_de.url" class="info-value abono-de-link" title="Ver la póliza diferida">
+                                    Folio {{ movimiento.abono_de.folio }} <i class="pi pi-external-link"></i>
+                                </Link>
+                                <span v-else class="info-value">Folio {{ movimiento.abono_de.folio }}</span>
+                            </div>
                         </div>
                     </div>
 
@@ -3066,4 +3075,11 @@ const accionEliminar = () => {
     flex: 1 1 auto;
     min-height: 0;
 }
+</style>
+
+<style scoped>
+.info-item-abono { background: #f5f3ff !important; border-color: #ddd6fe !important; }
+.abono-de-link { color: #5b21b6 !important; font-weight: 700; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.abono-de-link:hover { text-decoration: underline; }
+.abono-de-link .pi { font-size: 11px; }
 </style>
